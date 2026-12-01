@@ -15,32 +15,35 @@ export type SpeedometerMetric = {
   detail: string;
 };
 
+/** angleDeg: 180 = left (0%), 90 = up (50%), 0 = right (100%). SVG y grows down. */
 function needlePoints(cx: number, cy: number, angleDeg: number, length: number) {
-  const rad = ((angleDeg - 90) * Math.PI) / 180;
-  const x = cx + length * Math.cos(rad);
-  const y = cy + length * Math.sin(rad);
+  const rad = (angleDeg * Math.PI) / 180;
+  const tipX = cx + length * Math.cos(rad);
+  const tipY = cy - length * Math.sin(rad);
   const base = 5;
   const left = rad + Math.PI / 2;
   const right = rad - Math.PI / 2;
   return [
-    `${cx + base * Math.cos(left)},${cy + base * Math.sin(left)}`,
-    `${x},${y}`,
-    `${cx + base * Math.cos(right)},${cy + base * Math.sin(right)}`,
+    `${cx + base * Math.cos(left)},${cy - base * Math.sin(left)}`,
+    `${tipX},${tipY}`,
+    `${cx + base * Math.cos(right)},${cy - base * Math.sin(right)}`,
   ].join(" ");
 }
 
 function GaugeFace({ value, max }: { value: number; max: number }) {
   const safeMax = Math.max(max, 1);
   const ratio = Math.min(Math.max(value / safeMax, 0), 1);
+  // Recharts drops zero-length slices; keep a hair of each segment for a stable arc.
+  const filled = Math.min(Math.max(ratio, 0.001), 0.999);
   const data = [
-    { name: "filled", value: ratio },
-    { name: "rest", value: 1 - ratio },
+    { name: "filled", value: filled },
+    { name: "rest", value: 1 - filled },
   ];
 
-  // Semi-circle: -90° (left) → 90° (right) in Recharts = startAngle 180, endAngle 0
+  // Match Recharts pie: startAngle 180 (left) → endAngle 0 (right)
   const needleAngle = 180 - ratio * 180;
   const cx = 100;
-  const cy = 100;
+  const cy = 98;
 
   return (
     <div className="relative mx-auto h-[140px] w-full max-w-[220px]">
@@ -57,10 +60,9 @@ function GaugeFace({ value, max }: { value: number; max: number }) {
             outerRadius="92%"
             stroke="none"
             paddingAngle={0}
-            isAnimationActive
-            animationDuration={700}
+            isAnimationActive={false}
           >
-            <Cell fill={ACCENT} />
+            <Cell fill={ratio <= 0 ? TRACK : ACCENT} />
             <Cell fill={TRACK} />
           </Pie>
         </PieChart>
@@ -71,11 +73,11 @@ function GaugeFace({ value, max }: { value: number; max: number }) {
         aria-hidden
       >
         <polygon
-          points={needlePoints(cx, 98, needleAngle, 58)}
+          points={needlePoints(cx, cy, needleAngle, 58)}
           fill={NAVY}
         />
-        <circle cx={cx} cy={98} r={6} fill={NAVY} />
-        <circle cx={cx} cy={98} r={2.5} fill={ACCENT} />
+        <circle cx={cx} cy={cy} r={6} fill={NAVY} />
+        <circle cx={cx} cy={cy} r={2.5} fill={ACCENT} />
       </svg>
       <div className="absolute inset-x-0 bottom-1 text-center">
         <p className="text-3xl font-bold tracking-tight text-[#032842]">
