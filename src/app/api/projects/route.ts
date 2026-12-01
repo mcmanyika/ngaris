@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { findProfileByEmail, isClientProfile } from "@/lib/firebase/profiles";
 import { createProject } from "@/lib/firebase/projects";
 import { getProviderById } from "@/lib/firebase/providers";
 import { getSessionContext } from "@/lib/firebase/session-context";
@@ -39,12 +40,24 @@ export async function POST(request: Request) {
   }
 
   try {
+    const clientEmail = data.clientEmail?.trim()
+      ? data.clientEmail.trim().toLowerCase()
+      : null;
+    let clientUid: string | null = null;
+    if (clientEmail) {
+      const existingClient = await findProfileByEmail(clientEmail);
+      if (existingClient && isClientProfile(existingClient)) {
+        clientUid = existingClient.uid;
+      }
+    }
+
     const created = await createProject({
       title: data.title,
       location: data.location,
       clientName: data.clientName,
-      clientEmail: data.clientEmail?.trim() ? data.clientEmail.trim() : null,
+      clientEmail,
       clientPhone: data.clientPhone?.trim() ? data.clientPhone.trim() : null,
+      clientUid,
       contractorId: provider.id,
       contractorName: provider.companyName,
       contractorOwnerUid: provider.ownerUid,

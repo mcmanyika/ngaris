@@ -27,6 +27,10 @@ export default async function AdminPendingPage() {
     redirect("/contractor");
   }
 
+  if (session.isClient) {
+    redirect("/client");
+  }
+
   return (
     <AdminAuthShell title="Awaiting access">
       <div className="space-y-5">

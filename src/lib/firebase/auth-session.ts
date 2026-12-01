@@ -27,6 +27,10 @@ export async function updateSession(request: NextRequest) {
     pathname === "/contractor/login" ||
     pathname.startsWith("/contractor/login/");
 
+  const isClientRoute = pathname.startsWith("/client");
+  const isClientPublic =
+    pathname === "/client/login" || pathname.startsWith("/client/login/");
+
   if (isAdminRoute && !isAdminPublic && !hasSession) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/admin/login";
@@ -37,6 +41,13 @@ export async function updateSession(request: NextRequest) {
   if (isContractorRoute && !isContractorPublic && !hasSession) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/contractor/login";
+    loginUrl.searchParams.set("next", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (isClientRoute && !isClientPublic && !hasSession) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/client/login";
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }

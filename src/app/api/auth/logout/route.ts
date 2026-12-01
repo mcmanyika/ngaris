@@ -21,8 +21,10 @@ function safeNextPath(request: Request) {
     next &&
     (next.startsWith("/admin/login") ||
       next.startsWith("/contractor/login") ||
+      next.startsWith("/client/login") ||
       next === "/admin/login" ||
-      next === "/contractor/login")
+      next === "/contractor/login" ||
+      next === "/client/login")
   ) {
     return next;
   }

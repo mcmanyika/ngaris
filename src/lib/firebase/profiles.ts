@@ -45,7 +45,10 @@ function mapProfile(
   const roles = Array.isArray(data.roles)
     ? (data.roles.filter(
         (role): role is ProfileRole =>
-          role === "staff" || role === "admin" || role === "contractor",
+          role === "staff" ||
+          role === "admin" ||
+          role === "contractor" ||
+          role === "client",
       ) as ProfileRole[])
     : [];
 
@@ -189,7 +192,26 @@ export function isContractorProfile(profile: UserProfile | null | undefined) {
   return profile.roles.includes("contractor");
 }
 
+export function isClientProfile(profile: UserProfile | null | undefined) {
+  if (!profile) return false;
+  if (profile.status === "disabled") return false;
+  return profile.roles.includes("client");
+}
+
 export function isPendingAccess(profile: UserProfile | null | undefined) {
   if (!profile) return true;
   return profile.status === "pending";
+}
+
+export async function findProfileByEmail(email: string) {
+  await awaitRequestIo();
+  const db = getAdminFirestore();
+  const snap = await db
+    .collection("profiles")
+    .where("email", "==", email.trim().toLowerCase())
+    .limit(1)
+    .get();
+  if (snap.empty) return null;
+  const doc = snap.docs[0];
+  return mapProfile(doc.id, doc.data());
 }

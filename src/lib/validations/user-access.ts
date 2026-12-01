@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const profileStatuses = ["pending", "active", "disabled"] as const;
-export const profileRoles = ["staff", "admin", "contractor"] as const;
+export const profileRoles = ["staff", "admin", "contractor", "client"] as const;
 
 export type ProfileStatus = (typeof profileStatuses)[number];
 export type ProfileRole = (typeof profileRoles)[number];
@@ -16,6 +16,7 @@ export const profileRoleLabels: Record<ProfileRole, string> = {
   staff: "Staff",
   admin: "Admin",
   contractor: "Contractor",
+  client: "Client",
 };
 
 export const userAccessUpdateSchema = z.object({

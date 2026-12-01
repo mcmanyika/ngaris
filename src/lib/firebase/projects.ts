@@ -13,6 +13,7 @@ export type ProjectRecord = {
   clientName: string;
   clientEmail: string | null;
   clientPhone: string | null;
+  clientUid: string | null;
   contractorId: string | null;
   contractorName: string | null;
   contractorOwnerUid: string | null;
@@ -21,6 +22,17 @@ export type ProjectRecord = {
   createdByUid: string;
   createdAt: Timestamp | null;
   updatedAt: Timestamp | null;
+};
+
+/** Safe fields for the client portal — no staff notes or internal IDs. */
+export type ClientProjectSummary = {
+  id: string;
+  title: string;
+  location: string;
+  contractorName: string | null;
+  status: ProjectStatus;
+  updatedAt: Timestamp | null;
+  createdAt: Timestamp | null;
 };
 
 function mapProject(
@@ -34,6 +46,7 @@ function mapProject(
     clientName: String(data.clientName ?? ""),
     clientEmail: typeof data.clientEmail === "string" ? data.clientEmail : null,
     clientPhone: typeof data.clientPhone === "string" ? data.clientPhone : null,
+    clientUid: typeof data.clientUid === "string" ? data.clientUid : null,
     contractorId:
       typeof data.contractorId === "string" ? data.contractorId : null,
     contractorName:
@@ -50,12 +63,25 @@ function mapProject(
   };
 }
 
+function toClientSummary(project: ProjectRecord): ClientProjectSummary {
+  return {
+    id: project.id,
+    title: project.title,
+    location: project.location,
+    contractorName: project.contractorName,
+    status: project.status,
+    updatedAt: project.updatedAt,
+    createdAt: project.createdAt,
+  };
+}
+
 export async function createProject(input: {
   title: string;
   location: string;
   clientName: string;
   clientEmail: string | null;
   clientPhone: string | null;
+  clientUid?: string | null;
   contractorId: string | null;
   contractorName: string | null;
   contractorOwnerUid: string | null;
@@ -70,6 +96,7 @@ export async function createProject(input: {
     clientName: input.clientName,
     clientEmail: input.clientEmail,
     clientPhone: input.clientPhone,
+    clientUid: input.clientUid ?? null,
     contractorId: input.contractorId,
     contractorName: input.contractorName,
     contractorOwnerUid: input.contractorOwnerUid,
@@ -123,6 +150,62 @@ export async function listProjectsByContractorOwnerUid(
       const bMs = b.createdAt?.toMillis?.() ?? 0;
       return bMs - aMs;
     });
+}
+
+export async function listProjectsByClientUid(
+  clientUid: string,
+  options?: { limit?: number },
+): Promise<ClientProjectSummary[]> {
+  await awaitRequestIo();
+  const db = getAdminFirestore();
+  const limit = options?.limit ?? 50;
+  const snap = await db
+    .collection("projects")
+    .where("clientUid", "==", clientUid)
+    .limit(limit)
+    .get();
+
+  return snap.docs
+    .map((doc) => mapProject(doc.id, doc.data()))
+    .sort((a, b) => {
+      const aMs = a.updatedAt?.toMillis?.() ?? a.createdAt?.toMillis?.() ?? 0;
+      const bMs = b.updatedAt?.toMillis?.() ?? b.createdAt?.toMillis?.() ?? 0;
+      return bMs - aMs;
+    })
+    .map(toClientSummary);
+}
+
+export async function getClientProject(
+  projectId: string,
+  clientUid: string,
+): Promise<ClientProjectSummary | null> {
+  const project = await getProjectById(projectId);
+  if (!project || project.clientUid !== clientUid) return null;
+  return toClientSummary(project);
+}
+
+export async function linkProjectClient(input: {
+  projectId: string;
+  clientUid: string;
+  clientName?: string;
+  clientEmail?: string | null;
+  clientPhone?: string | null;
+}) {
+  const db = getAdminFirestore();
+  await db.collection("projects").doc(input.projectId).set(
+    {
+      clientUid: input.clientUid,
+      ...(input.clientName ? { clientName: input.clientName } : {}),
+      ...(input.clientEmail !== undefined
+        ? { clientEmail: input.clientEmail }
+        : {}),
+      ...(input.clientPhone !== undefined
+        ? { clientPhone: input.clientPhone }
+        : {}),
+      updatedAt: FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
 }
 
 export async function updateProject(input: {

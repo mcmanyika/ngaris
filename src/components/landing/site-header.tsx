@@ -97,6 +97,12 @@ export function SiteHeader() {
           >
             For contractors
           </Link>
+          <Link
+            href="/client/login"
+            className="inline-flex h-9 items-center rounded-lg border border-white/25 px-3.5 text-sm text-white/90 transition-colors hover:border-white/45 hover:text-white"
+          >
+            Client Login
+          </Link>
           <ConsultationModal
             trigger={
               <button
@@ -145,6 +151,13 @@ export function SiteHeader() {
             onClick={() => setOpen(false)}
           >
             For contractors
+          </Link>
+          <Link
+            href="/client/login"
+            className="rounded-md border border-white/20 px-3 py-2.5 text-sm text-white"
+            onClick={() => setOpen(false)}
+          >
+            Client Login
           </Link>
           <div className="mt-1" onClick={() => setOpen(false)}>
             <ConsultationModal

@@ -41,3 +41,17 @@ export const projectUpdateSchema = z.object({
 });
 
 export type ProjectUpdateInput = z.infer<typeof projectUpdateSchema>;
+
+/** Staff invite / link a client account to a project. */
+export const projectInviteClientSchema = z.object({
+  email: z.string().trim().email("Enter a valid email.").max(254),
+  fullName: z.string().trim().min(2, "Enter the client name.").max(120),
+  phone: z.string().trim().max(32).optional(),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters.")
+    .max(72)
+    .optional(),
+});
+
+export type ProjectInviteClientInput = z.infer<typeof projectInviteClientSchema>;

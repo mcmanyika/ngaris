@@ -56,6 +56,7 @@ async function ProjectsContent() {
     clientName: project.clientName,
     clientEmail: project.clientEmail,
     clientPhone: project.clientPhone,
+    clientUid: project.clientUid,
     contractorId: project.contractorId,
     contractorName: project.contractorName,
     status: project.status,

@@ -11,6 +11,7 @@ import {
 } from "@/components/admin/list-pagination";
 import { ListToolbar } from "@/components/admin/list-toolbar";
 import type { ContractorOption } from "@/components/admin/project-create-form";
+import { ProjectInviteClient } from "@/components/admin/project-invite-client";
 import { ProjectStatusActions } from "@/components/admin/project-status-actions";
 import {
   projectStatusLabels,
@@ -32,6 +33,7 @@ export type ProjectListItem = {
   clientName: string;
   clientEmail: string | null;
   clientPhone: string | null;
+  clientUid: string | null;
   contractorId: string | null;
   contractorName: string | null;
   status: ProjectStatus;
@@ -236,6 +238,13 @@ export function ProjectsList({
                 </p>
               </div>
             ) : null}
+
+            <ProjectInviteClient
+              projectId={selected.id}
+              clientName={selected.clientName}
+              clientEmail={selected.clientEmail}
+              clientUid={selected.clientUid}
+            />
 
             <ProjectStatusActions
               projectId={selected.id}

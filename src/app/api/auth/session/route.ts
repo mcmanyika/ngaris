@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import {
   getUserProfile,
+  isClientProfile,
   isContractorProfile,
   isPendingAccess,
   isStaffProfile,
@@ -57,15 +58,19 @@ export async function POST(request: Request) {
 
     const isStaff = isStaffProfile(profile);
     const isContractor = isContractorProfile(profile);
-    const pendingAccess = isPendingAccess(profile) && !isContractor;
+    const isClient = isClientProfile(profile);
+    const pendingAccess =
+      isPendingAccess(profile) && !isContractor && !isClient;
 
-    const destination = pendingAccess
-      ? "/admin/pending"
-      : isStaff
-        ? "/admin"
-        : isContractor
-          ? "/contractor"
-          : "/admin/pending";
+    const destination = isStaff
+      ? "/admin"
+      : isContractor
+        ? "/contractor"
+        : isClient
+          ? "/client"
+          : pendingAccess
+            ? "/admin/pending"
+            : "/";
 
     const response = NextResponse.json({
       ok: true,
@@ -73,6 +78,7 @@ export async function POST(request: Request) {
       destination,
       isStaff,
       isContractor,
+      isClient,
       pendingAccess,
       status: profile?.status ?? "pending",
     });
