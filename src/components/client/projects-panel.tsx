@@ -10,6 +10,7 @@ import {
 } from "@/components/admin/list-pagination";
 import { ListToolbar } from "@/components/admin/list-toolbar";
 import { FullscreenDetailDialog } from "@/components/dashboard/fullscreen-detail-dialog";
+import { ProjectDocumentsPanel } from "@/components/documents/project-documents-panel";
 import {
   projectStatusLabels,
   type ProjectStatus,
@@ -195,13 +196,16 @@ export function ClientProjectsPanel({
         }
       >
         {selected ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <DetailField
-              label="Contractor"
-              value={selected.contractorName ?? "—"}
-            />
-            <DetailField label="Location" value={selected.location} />
-            <DetailField label="Updated" value={selected.updatedLabel} />
+          <div className="space-y-6">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <DetailField
+                label="Contractor"
+                value={selected.contractorName ?? "—"}
+              />
+              <DetailField label="Location" value={selected.location} />
+              <DetailField label="Updated" value={selected.updatedLabel} />
+            </div>
+            <ProjectDocumentsPanel projectId={selected.id} />
           </div>
         ) : null}
       </FullscreenDetailDialog>

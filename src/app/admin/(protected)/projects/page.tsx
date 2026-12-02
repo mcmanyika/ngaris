@@ -8,8 +8,10 @@ import {
   ProjectsList,
   type ProjectListItem,
 } from "@/components/admin/projects-list";
+import type { ProjectQuoteItem } from "@/components/admin/project-quotes-panel";
 import { listProjects } from "@/lib/firebase/projects";
 import { listProviders } from "@/lib/firebase/providers";
+import { listQuotes } from "@/lib/firebase/quotes";
 
 export const instant = false;
 
@@ -36,9 +38,10 @@ function ListFallback() {
 }
 
 async function ProjectsContent() {
-  const [projects, providers] = await Promise.all([
+  const [projects, providers, quotes] = await Promise.all([
     listProjects({ limit: 100 }),
     listProviders({ limit: 100 }),
+    listQuotes({ limit: 100 }),
   ]);
 
   const contractors: ContractorOption[] = providers
@@ -64,6 +67,21 @@ async function ProjectsContent() {
     createdLabel: formatDate(project.createdAt?.toMillis?.()),
   }));
 
+  const quotesByProjectId: Record<string, ProjectQuoteItem[]> = {};
+  for (const quote of quotes) {
+    if (!quote.projectId) continue;
+    const bucket = quotesByProjectId[quote.projectId] ?? [];
+    bucket.push({
+      id: quote.id,
+      title: quote.title,
+      status: quote.status,
+      currency: quote.currency,
+      totalCents: quote.totalCents,
+      createdLabel: formatDate(quote.createdAt?.toMillis?.()),
+    });
+    quotesByProjectId[quote.projectId] = bucket;
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -76,7 +94,11 @@ async function ProjectsContent() {
           <p className="text-sm font-medium text-[#032842]">No projects yet</p>
         </div>
       ) : (
-        <ProjectsList items={items} contractors={contractors} />
+        <ProjectsList
+          items={items}
+          contractors={contractors}
+          quotesByProjectId={quotesByProjectId}
+        />
       )}
     </div>
   );

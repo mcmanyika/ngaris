@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 
 import { DetailField } from "@/components/admin/detail-field";
 import { FullscreenDetailDialog } from "@/components/admin/fullscreen-detail-dialog";
+import { ProjectDocumentsPanel } from "@/components/documents/project-documents-panel";
 import {
   ListPagination,
   paginateItems,
@@ -12,6 +13,10 @@ import {
 import { ListToolbar } from "@/components/admin/list-toolbar";
 import type { ContractorOption } from "@/components/admin/project-create-form";
 import { ProjectInviteClient } from "@/components/admin/project-invite-client";
+import {
+  ProjectQuotesPanel,
+  type ProjectQuoteItem,
+} from "@/components/admin/project-quotes-panel";
 import { ProjectStatusActions } from "@/components/admin/project-status-actions";
 import {
   SortableTh,
@@ -41,9 +46,11 @@ export type ProjectListItem = {
 export function ProjectsList({
   items,
   contractors,
+  quotesByProjectId = {},
 }: {
   items: ProjectListItem[];
   contractors: ContractorOption[];
+  quotesByProjectId?: Record<string, ProjectQuoteItem[]>;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -274,6 +281,24 @@ export function ProjectsList({
               clientEmail={selected.clientEmail}
               clientUid={selected.clientUid}
             />
+
+            <ProjectQuotesPanel
+              projectId={selected.id}
+              projectTitle={selected.title}
+              clientUid={selected.clientUid}
+              client={
+                selected.clientUid
+                  ? {
+                      uid: selected.clientUid,
+                      fullName: selected.clientName,
+                      email: selected.clientEmail,
+                    }
+                  : null
+              }
+              quotes={quotesByProjectId[selected.id] ?? []}
+            />
+
+            <ProjectDocumentsPanel projectId={selected.id} />
 
             <ProjectStatusActions
               projectId={selected.id}

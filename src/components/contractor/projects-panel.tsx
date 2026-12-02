@@ -10,6 +10,7 @@ import {
 } from "@/components/admin/list-pagination";
 import { ListToolbar } from "@/components/admin/list-toolbar";
 import { FullscreenDetailDialog } from "@/components/dashboard/fullscreen-detail-dialog";
+import { ProjectDocumentsPanel } from "@/components/documents/project-documents-panel";
 import {
   projectStatusLabels,
   type ProjectStatus,
@@ -204,6 +205,8 @@ export function ContractorProjectsPanel({
                 </p>
               </div>
             ) : null}
+
+            <ProjectDocumentsPanel projectId={selected.id} />
           </div>
         ) : null}
       </FullscreenDetailDialog>

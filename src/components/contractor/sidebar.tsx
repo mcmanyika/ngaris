@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderKanban, Home, UserRound } from "lucide-react";
+import { FileText, FolderKanban, Home, Library, UserRound } from "lucide-react";
 
 import {
   DashboardShell,
@@ -10,6 +10,8 @@ import {
 const items: DashboardNavItem[] = [
   { href: "/contractor", label: "Home", icon: Home, exact: true },
   { href: "/contractor/projects", label: "Projects", icon: FolderKanban },
+  { href: "/contractor/documents", label: "Documents", icon: FileText },
+  { href: "/contractor/resources", label: "Resources", icon: Library },
   { href: "/contractor/profile", label: "Profile", icon: UserRound },
 ];
 

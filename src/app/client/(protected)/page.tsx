@@ -3,11 +3,13 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { listProjectsByClientUid } from "@/lib/firebase/projects";
+import { listQuotesByClientUid } from "@/lib/firebase/quotes";
 import { getSessionContext } from "@/lib/firebase/session-context";
 import {
   projectStatusLabels,
   type ProjectStatus,
 } from "@/lib/validations/project";
+import { formatMoney } from "@/lib/validations/quote";
 
 export const instant = false;
 
@@ -22,11 +24,13 @@ async function PortalContent() {
     redirect("/client/login");
   }
 
-  const projects = await listProjectsByClientUid(session.user.uid, {
-    limit: 50,
-  });
+  const [projects, quotes] = await Promise.all([
+    listProjectsByClientUid(session.user.uid, { limit: 50 }),
+    listQuotesByClientUid(session.user.uid, { limit: 50 }),
+  ]);
   const active = projects.filter((p) => p.status === "active");
   const primary = active[0] ?? projects[0] ?? null;
+  const pendingQuotes = quotes.filter((quote) => quote.status === "sent");
   const displayName =
     session.profile?.fullName?.trim() ||
     session.user.email?.split("@")[0] ||
@@ -37,6 +41,43 @@ async function PortalContent() {
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
         {displayName}
       </h1>
+
+      {pendingQuotes.length > 0 ? (
+        <section className="rounded-xl border border-[#EDB254]/40 bg-[#FFF8EC] p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold text-[#032842]">
+                Quotes to review
+              </h2>
+              <p className="mt-0.5 text-sm text-[#032842]/55">
+                {pendingQuotes.length} quote
+                {pendingQuotes.length === 1 ? "" : "s"} awaiting your response.
+              </p>
+            </div>
+            <Link
+              href="/client/quotes"
+              className="inline-flex h-9 items-center rounded-lg bg-[#032842] px-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            >
+              Open quotes
+            </Link>
+          </div>
+          <ul className="mt-4 space-y-2">
+            {pendingQuotes.slice(0, 3).map((quote) => (
+              <li
+                key={quote.id}
+                className="flex items-center justify-between gap-3 rounded-lg bg-white/80 px-3 py-2 text-sm"
+              >
+                <span className="truncate font-medium text-[#032842]">
+                  {quote.title}
+                </span>
+                <span className="shrink-0 text-[#032842]/65">
+                  {formatMoney(quote.totalCents, quote.currency)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {primary ? (
         <section className="rounded-xl border border-[#032842]/8 bg-white p-5">

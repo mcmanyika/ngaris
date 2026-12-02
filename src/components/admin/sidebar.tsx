@@ -2,9 +2,12 @@
 
 import {
   Building2,
+  FileText,
   FolderKanban,
   Home,
   Inbox,
+  Library,
+  Receipt,
   Users,
 } from "lucide-react";
 
@@ -18,6 +21,9 @@ const items: DashboardNavItem[] = [
   { href: "/admin/leads", label: "Leads", icon: Inbox },
   { href: "/admin/providers", label: "Contractors", icon: Building2 },
   { href: "/admin/projects", label: "Projects", icon: FolderKanban },
+  { href: "/admin/quotes", label: "Quotes", icon: Receipt },
+  { href: "/admin/documents", label: "Documents", icon: FileText },
+  { href: "/admin/resources", label: "Resources", icon: Library },
   { href: "/admin/users", label: "Users", icon: Users },
 ];
 
