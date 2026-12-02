@@ -1,64 +1,33 @@
 "use client";
 
-import {
-  Briefcase,
-  Cpu,
-  FolderKanban,
-  Handshake,
-  Landmark,
-  Scale,
-} from "lucide-react";
+import { Cpu, Handshake, Landmark, Scale } from "lucide-react";
 
 import { Reveal } from "@/components/landing/reveal";
 
 const management = [
   {
     icon: Scale,
-    role: "Executive Chair",
-    focus: "Governance",
-    summary:
-      "Sets accountability standards across contractor verification and client outcomes.",
-    initials: "EC",
-  },
-  {
-    icon: Briefcase,
-    role: "Managing Director",
-    focus: "Delivery",
-    summary:
-      "Owns end-to-end project delivery — from shortlist to handover on site.",
-    initials: "MD",
-  },
-  {
-    icon: Cpu,
-    role: "Technology Director",
-    focus: "Platform",
-    summary:
-      "Builds the systems that keep selection, approvals, and progress visible.",
-    initials: "TD",
-  },
-  {
-    icon: FolderKanban,
-    role: "Project Management",
-    focus: "Site & schedule",
-    summary:
-      "Coordinates contractors, milestones, and day-to-day site execution.",
-    initials: "PM",
-  },
-  {
-    icon: Landmark,
-    role: "Finance",
-    focus: "Controls",
-    summary:
-      "Tracks budgets, payments, and approvals so spend stays transparent.",
-    initials: "FO",
+    name: "Jacob Ngarivhume",
+    role: "Chairperson",
+    initials: "JN",
   },
   {
     icon: Handshake,
-    role: "Client Relations",
-    focus: "Diaspora care",
-    summary:
-      "Keeps owners abroad informed and involved in contractor selection decisions.",
-    initials: "CR",
+    name: "Amon Chengedzeni",
+    role: "Negotiator",
+    initials: "AC",
+  },
+  {
+    icon: Landmark,
+    name: "Peter Chengedzeni",
+    role: "Accountant and Minute Secretary",
+    initials: "PC",
+  },
+  {
+    icon: Cpu,
+    name: "Partson Manyika",
+    role: "IT Specialist",
+    initials: "PM",
   },
 ];
 
@@ -75,28 +44,23 @@ export function ManagementCards() {
           </h2>
         </Reveal>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
           {management.map((person, index) => (
-            <Reveal key={person.role} delayMs={index * 60}>
+            <Reveal key={person.name} delayMs={index * 60}>
               <article className="feature-card flex h-full flex-col p-5 sm:p-6">
-                <div className="mb-5 flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#032842] text-sm font-semibold tracking-wide text-white">
-                      {person.initials}
-                    </div>
-                    <div>
-                      <h3 className="text-[15px] font-semibold tracking-tight text-[#032842]">
-                        {person.role}
-                      </h3>
-                      <p className="text-[12px] text-[#EDB254]">{person.focus}</p>
-                    </div>
+                <div className="mb-4 flex items-start justify-between gap-3">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#032842] text-sm font-semibold tracking-wide text-white">
+                    {person.initials}
                   </div>
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#032842]/[0.04] text-[#032842]/55">
                     <person.icon className="h-4 w-4" strokeWidth={1.75} />
                   </span>
                 </div>
-                <p className="text-[13px] leading-relaxed text-[#032842]/55">
-                  {person.summary}
+                <h3 className="text-[15px] font-semibold tracking-tight text-[#032842]">
+                  {person.name}
+                </h3>
+                <p className="mt-1 text-[13px] leading-snug text-[#EDB254]">
+                  {person.role}
                 </p>
               </article>
             </Reveal>
