@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { getContractorDocumentGate } from "@/lib/documents/provider-requirements";
 import {
   getUserProfile,
   isClientProfile,
@@ -62,15 +63,19 @@ export async function POST(request: Request) {
     const pendingAccess =
       isPendingAccess(profile) && !isContractor && !isClient;
 
-    const destination = isStaff
-      ? "/admin"
-      : isContractor
+    let destination = "/";
+    if (isStaff) {
+      destination = "/admin";
+    } else if (isContractor) {
+      const gate = await getContractorDocumentGate(uid);
+      destination = gate.complete
         ? "/contractor"
-        : isClient
-          ? "/client"
-          : pendingAccess
-            ? "/admin/pending"
-            : "/";
+        : "/contractor/profile?docs=required";
+    } else if (isClient) {
+      destination = "/client";
+    } else if (pendingAccess) {
+      destination = "/admin/pending";
+    }
 
     const response = NextResponse.json({
       ok: true,

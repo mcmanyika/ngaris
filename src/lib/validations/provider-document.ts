@@ -24,6 +24,18 @@ export const providerDocumentCategoryLabels: Record<
   other: "Other",
 };
 
+/** Required before a contractor can use the dashboard. */
+export const requiredProviderDocumentCategories = [
+  "tax_clearance",
+  "business_registration",
+  "insurance",
+  "national_id",
+  "trade_license",
+] as const satisfies readonly ProviderDocumentCategory[];
+
+export type RequiredProviderDocumentCategory =
+  (typeof requiredProviderDocumentCategories)[number];
+
 export const providerDocumentMetaSchema = z.object({
   title: z.string().trim().min(2, "Enter a title.").max(160),
   category: z.enum(providerDocumentCategories),

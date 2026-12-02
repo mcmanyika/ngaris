@@ -39,6 +39,7 @@ export async function getSessionContext(): Promise<SessionContext | null> {
 
 export function destinationForSession(ctx: SessionContext) {
   if (ctx.isStaff) return "/admin";
+  // Contractor docs gate is enforced in login + portal layout.
   if (ctx.isContractor) return "/contractor";
   if (ctx.isClient) return "/client";
   if (ctx.isPending) return "/admin/pending";

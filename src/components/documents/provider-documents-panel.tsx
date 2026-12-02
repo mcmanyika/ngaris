@@ -1,11 +1,13 @@
 "use client";
 
 import { Download, Trash2, Upload } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   providerDocumentCategories,
   providerDocumentCategoryLabels,
+  requiredProviderDocumentCategories,
   type ProviderDocumentCategory,
 } from "@/lib/validations/provider-document";
 
@@ -44,6 +46,7 @@ export function ProviderDocumentsPanel({
   providerId: string;
   readOnly?: boolean;
 }) {
+  const router = useRouter();
   const [items, setItems] = useState<DocumentItem[]>([]);
   const [canUpload, setCanUpload] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -69,14 +72,18 @@ export function ProviderDocumentsPanel({
       if (!response.ok) {
         throw new Error(payload?.error ?? "Unable to load documents.");
       }
-      setItems(payload?.documents ?? []);
+      const nextItems = payload?.documents ?? [];
+      setItems(nextItems);
       setCanUpload(Boolean(payload?.canUpload) && !readOnly);
+
+      // Keep the required-docs progress banner in sync after uploads/deletes.
+      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load documents.");
     } finally {
       setLoading(false);
     }
-  }, [providerId, readOnly]);
+  }, [providerId, readOnly, router]);
 
   useEffect(() => {
     void load();
@@ -210,11 +217,17 @@ export function ProviderDocumentsPanel({
             }
             className="h-10 rounded-lg border border-[#032842]/12 bg-white px-2 text-sm"
           >
-            {providerDocumentCategories.map((value) => (
-              <option key={value} value={value}>
-                {providerDocumentCategoryLabels[value]}
-              </option>
-            ))}
+            {providerDocumentCategories.map((value) => {
+              const required = (
+                requiredProviderDocumentCategories as readonly string[]
+              ).includes(value);
+              return (
+                <option key={value} value={value}>
+                  {providerDocumentCategoryLabels[value]}
+                  {required ? " (required)" : ""}
+                </option>
+              );
+            })}
           </select>
           <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#032842]/12 bg-white px-3 text-sm text-[#032842]/70">
             <Upload className="h-3.5 w-3.5" />

@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 
 import { ContractorProfileForm } from "@/components/contractor/profile-form";
+import { RequiredDocumentsBanner } from "@/components/contractor/required-documents-banner";
 import { ProviderDocumentsPanel } from "@/components/documents/provider-documents-panel";
-import { getProviderByOwnerUid } from "@/lib/firebase/providers";
+import { getContractorDocumentGate } from "@/lib/documents/provider-requirements";
 import { getSessionContext } from "@/lib/firebase/session-context";
 import {
   providerTrades,
@@ -22,11 +23,12 @@ export default async function ContractorProfilePage() {
     redirect("/contractor/login");
   }
 
-  const provider = await getProviderByOwnerUid(session.user.uid);
-  if (!provider) {
+  const gate = await getContractorDocumentGate(session.user.uid);
+  if (!gate.provider) {
     redirect("/contractor/apply");
   }
 
+  const provider = gate.provider;
   const trade = providerTrades.includes(
     provider.trade as (typeof providerTrades)[number],
   )
@@ -40,6 +42,13 @@ export default async function ContractorProfilePage() {
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold tracking-tight">Profile</h1>
+
+      <RequiredDocumentsBanner
+        missing={gate.missing}
+        complete={gate.complete}
+      />
+
+      <ProviderDocumentsPanel providerId={provider.id} readOnly={locked} />
 
       <div className="rounded-2xl border border-[#032842]/8 bg-white p-5 sm:p-6">
         <ContractorProfileForm
@@ -59,8 +68,6 @@ export default async function ContractorProfilePage() {
           }}
         />
       </div>
-
-      <ProviderDocumentsPanel providerId={provider.id} readOnly={locked} />
     </div>
   );
 }

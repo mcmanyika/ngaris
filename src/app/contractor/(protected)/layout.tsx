@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { ContractorShell } from "@/components/contractor/sidebar";
+import { getContractorDocumentGate } from "@/lib/documents/provider-requirements";
 import { getSessionContext } from "@/lib/firebase/session-context";
 import { noIndexRobots } from "@/lib/seo";
 
@@ -29,7 +30,14 @@ export default async function ContractorProtectedLayout({
     redirect("/contractor/apply");
   }
 
+  const gate = await getContractorDocumentGate(session.user.uid);
+
   return (
-    <ContractorShell email={session.user.email}>{children}</ContractorShell>
+    <ContractorShell
+      email={session.user.email}
+      documentsComplete={gate.complete}
+    >
+      {children}
+    </ContractorShell>
   );
 }
