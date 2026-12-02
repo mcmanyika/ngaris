@@ -1,6 +1,6 @@
 "use client";
 
-import { Cpu, Handshake, Landmark, Scale } from "lucide-react";
+import { Cpu, FolderKanban, Landmark, Scale } from "lucide-react";
 import { useState } from "react";
 
 import { Reveal } from "@/components/landing/reveal";
@@ -23,22 +23,22 @@ const management = [
       "Jacob Ngarivhume is Chairperson of Ngaris Construction, providing governance and strategic direction for the organisation’s work with diaspora and local clients. He champions accountable contractor verification, transparent decision-making, and trusted oversight so Zimbabwe projects are delivered with integrity from first consultation through handover.",
   },
   {
-    icon: Handshake,
+    icon: FolderKanban,
     name: "Amon Chengedzeni",
-    role: "Negotiator",
+    role: "Project Officer",
     initials: "AC",
     twitter: null as string | null,
     profile:
-      "Amon Chengedzeni is Negotiator at Ngaris Construction, bridging clients and verified contractors to secure clear, fair terms on scope, timelines, and commercial arrangements. He helps owners reach aligned agreements that protect project outcomes while keeping delivery practical on the ground in Zimbabwe.",
+      "Amon Chengedzeni is Project Officer at Ngaris Construction, coordinating clients and verified contractors on scope, timelines, and delivery. He keeps owners aligned on project outcomes while ensuring work stays practical and accountable on the ground in Zimbabwe.",
   },
   {
     icon: Landmark,
     name: "Peter Chengedzeni",
-    role: "Accountant and Minute Secretary",
+    role: "Finance",
     initials: "PC",
     twitter: null as string | null,
     profile:
-      "Peter Chengedzeni serves as Accountant and Minute Secretary at Ngaris Construction, maintaining financial controls and formal records across client engagements. He tracks budgets, payments, and board documentation so spend stays transparent and governance decisions are accurately captured for clients and the leadership team.",
+      "Peter Chengedzeni leads Finance at Ngaris Construction, maintaining financial controls and formal records across client engagements. He tracks budgets, payments, and board documentation so spend stays transparent and governance decisions are accurately captured for clients and the leadership team.",
   },
   {
     icon: Cpu,
