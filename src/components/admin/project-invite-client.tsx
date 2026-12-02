@@ -68,20 +68,14 @@ export function ProjectInviteClient({
 
   return (
     <div className="space-y-4 rounded-2xl border border-[#032842]/8 bg-white p-5">
-      <div>
-        <h2 className="text-base font-semibold text-[#032842]">Client portal</h2>
-        <p className="mt-1 text-sm text-[#032842]/50">
-          Invite or link a client account so they can oversee this project at{" "}
-          <span className="font-medium text-[#032842]">/client/login</span>.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-semibold text-[#032842]">Client access</h2>
+        {clientUid ? (
+          <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">
+            Linked{clientEmail ? ` · ${clientEmail}` : ""}
+          </span>
+        ) : null}
       </div>
-
-      {clientUid ? (
-        <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-          Linked to client account
-          {clientEmail ? ` (${clientEmail})` : ""}.
-        </p>
-      ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
@@ -131,22 +125,16 @@ export function ProjectInviteClient({
 
       {result ? (
         <div className="rounded-lg border border-[#EDB254]/40 bg-[#EDB254]/10 px-3 py-3 text-sm text-[#032842]">
-          <p className="font-medium">
-            {result.created ? "Client account created." : "Client linked."}
-          </p>
-          <p className="mt-1">
-            Sign in: <span className="font-medium">{result.email}</span>
-          </p>
-          {result.temporaryPassword ? (
-            <p className="mt-1">
-              Temporary password:{" "}
-              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[13px]">
-                {result.temporaryPassword}
-              </code>
-            </p>
-          ) : null}
-          <p className="mt-1 text-[#032842]/55">
-            Share these credentials securely. Shown once.
+          <p>
+            <span className="font-medium">{result.email}</span>
+            {result.temporaryPassword ? (
+              <>
+                {" · "}
+                <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[13px]">
+                  {result.temporaryPassword}
+                </code>
+              </>
+            ) : null}
           </p>
         </div>
       ) : null}

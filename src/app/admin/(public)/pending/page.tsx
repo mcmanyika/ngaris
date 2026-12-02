@@ -1,15 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AdminAuthShell } from "@/components/admin/auth-shell";
 import { LogoutButton } from "@/components/admin/logout-button";
 import { getSessionContext } from "@/lib/firebase/session-context";
+import { noIndexRobots } from "@/lib/seo";
 
 export const instant = false;
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Awaiting access",
   description: "Your account is pending admin activation.",
+  robots: noIndexRobots,
 };
 
 export default async function AdminPendingPage() {

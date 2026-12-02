@@ -12,18 +12,16 @@ import {
 import { ListToolbar } from "@/components/admin/list-toolbar";
 import { ProviderReviewActions } from "@/components/admin/provider-review-actions";
 import {
+  SortableTh,
+  toggleSort,
+  type SortDirection,
+} from "@/components/admin/sortable-th";
+import {
   providerTradeLabels,
   providerVerificationLabels,
   type ProviderVerificationStatus,
   type providerTrades,
 } from "@/lib/validations/provider";
-
-const sortOptions = [
-  { value: "name-asc", label: "Name A–Z" },
-  { value: "name-desc", label: "Name Z–A" },
-  { value: "status", label: "Status" },
-  { value: "city", label: "City" },
-];
 
 export type ContractorListItem = {
   id: string;
@@ -46,12 +44,13 @@ export function ContractorsList({ items }: { items: ContractorListItem[] }) {
   const selectedId = searchParams.get("id");
   const [localId, setLocalId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState("name-asc");
+  const [sortColumn, setSortColumn] = useState("company");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [page, setPage] = useState(1);
 
   useEffect(() => {
     setPage(1);
-  }, [query, sort]);
+  }, [query, sortColumn, sortDirection]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -61,34 +60,49 @@ export function ContractorsList({ items }: { items: ContractorListItem[] }) {
         const trade =
           providerTradeLabels[item.trade as (typeof providerTrades)[number]] ??
           item.trade;
-        return [item.companyName, item.contactName, item.email, item.city, trade, item.verificationStatus]
+        return [
+          item.companyName,
+          item.contactName,
+          item.email,
+          item.city,
+          trade,
+          item.verificationStatus,
+        ]
           .join(" ")
           .toLowerCase()
           .includes(q);
       });
     }
     const sorted = [...next];
+    const dir = sortDirection === "asc" ? 1 : -1;
     sorted.sort((a, b) => {
-      switch (sort) {
-        case "name-desc":
-          return b.companyName.localeCompare(a.companyName);
-        case "status":
-          return (
-            a.verificationStatus.localeCompare(b.verificationStatus) ||
-            a.companyName.localeCompare(b.companyName)
-          );
+      const tradeA =
+        providerTradeLabels[a.trade as (typeof providerTrades)[number]] ??
+        a.trade;
+      const tradeB =
+        providerTradeLabels[b.trade as (typeof providerTrades)[number]] ??
+        b.trade;
+      let cmp = 0;
+      switch (sortColumn) {
+        case "trade":
+          cmp = tradeA.localeCompare(tradeB);
+          break;
         case "city":
-          return (
-            a.city.localeCompare(b.city) ||
-            a.companyName.localeCompare(b.companyName)
-          );
-        case "name-asc":
+          cmp = a.city.localeCompare(b.city);
+          break;
+        case "status":
+          cmp = a.verificationStatus.localeCompare(b.verificationStatus);
+          break;
+        case "company":
         default:
-          return a.companyName.localeCompare(b.companyName);
+          cmp = a.companyName.localeCompare(b.companyName);
+          break;
       }
+      if (cmp !== 0) return cmp * dir;
+      return a.companyName.localeCompare(b.companyName) * dir;
     });
     return sorted;
-  }, [items, query, sort]);
+  }, [items, query, sortColumn, sortDirection]);
 
   const { pageItems, currentPage, totalPages, total, start, end } =
     paginateItems(filtered, page);
@@ -126,14 +140,17 @@ export function ContractorsList({ items }: { items: ContractorListItem[] }) {
       ] ?? selected.trade)
     : "";
 
+  function onSort(column: string) {
+    const next = toggleSort(sortColumn, sortDirection, column);
+    setSortColumn(next.column);
+    setSortDirection(next.direction);
+  }
+
   return (
     <div className="space-y-4">
       <ListToolbar
         query={query}
         onQueryChange={setQuery}
-        sort={sort}
-        onSortChange={setSort}
-        sortOptions={sortOptions}
         placeholder="Search contractors…"
         resultCount={filtered.length}
       />
@@ -146,14 +163,36 @@ export function ContractorsList({ items }: { items: ContractorListItem[] }) {
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[#032842]/8 bg-[#F4F7FA] text-[11px] tracking-wide text-[#032842]/45 uppercase">
               <tr>
-                <th className="px-4 py-3 font-semibold">Company</th>
-                <th className="hidden px-4 py-3 font-semibold sm:table-cell">
-                  Trade
-                </th>
-                <th className="hidden px-4 py-3 font-semibold md:table-cell">
-                  City
-                </th>
-                <th className="px-4 py-3 font-semibold">Status</th>
+                <SortableTh
+                  label="Company"
+                  column="company"
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  onSort={onSort}
+                />
+                <SortableTh
+                  label="Trade"
+                  column="trade"
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  onSort={onSort}
+                  className="hidden sm:table-cell"
+                />
+                <SortableTh
+                  label="City"
+                  column="city"
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  onSort={onSort}
+                  className="hidden md:table-cell"
+                />
+                <SortableTh
+                  label="Status"
+                  column="status"
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  onSort={onSort}
+                />
               </tr>
             </thead>
             <tbody>
@@ -165,7 +204,7 @@ export function ContractorsList({ items }: { items: ContractorListItem[] }) {
                 return (
                   <tr
                     key={item.id}
-                    className="cursor-pointer border-b border-[#032842]/6 last:border-0 hover:bg-[#032842]/[0.03]"
+                    className="cursor-pointer border-b border-[#032842]/6 last:border-0 hover:bg-[#F3F6F9]"
                     onClick={() => openItem(item.id)}
                   >
                     <td className="px-4 py-3">

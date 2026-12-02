@@ -121,7 +121,7 @@ export function Hero() {
                     className="inline-flex h-11 items-center rounded-lg px-5 text-sm font-semibold transition-opacity hover:opacity-90"
                     style={{ backgroundColor: HERO_GOLD, color: HERO_BG }}
                   >
-                    Start Your Project →
+                    Request Consultation
                   </button>
                 }
               />

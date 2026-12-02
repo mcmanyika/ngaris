@@ -41,7 +41,7 @@ export function SiteFooter() {
               </button>
             }
           />
-          <span>© 2026</span>
+          <span>© 2026 Ngaris Construction</span>
         </div>
       </div>
     </footer>

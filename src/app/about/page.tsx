@@ -5,16 +5,33 @@ import { DiasporaCta } from "@/components/landing/diaspora-cta";
 import { ManagementCards } from "@/components/landing/management-cards";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
+import { OrganizationJsonLd } from "@/components/seo/json-ld";
+import { siteConfig } from "@/lib/seo";
+
+const aboutDescription =
+  "Meet the Ngaris Construction leadership — verifying contractors, selecting with clients, and managing Zimbabwe projects for diaspora and local owners.";
 
 export const metadata: Metadata = {
   title: "About us",
-  description:
-    "Meet the Ngaris Construction leadership — verifying contractors, selecting with clients, and managing Zimbabwe projects for diaspora and local owners.",
+  description: aboutDescription,
+  alternates: {
+    canonical: "/about",
+  },
+  openGraph: {
+    title: `About us · ${siteConfig.name}`,
+    description: aboutDescription,
+    url: "/about",
+  },
+  twitter: {
+    title: `About us · ${siteConfig.name}`,
+    description: aboutDescription,
+  },
 };
 
 export default function AboutPage() {
   return (
     <>
+      <OrganizationJsonLd />
       <SiteHeader />
       <main>
         <AboutIntro />

@@ -9,6 +9,7 @@ import {
   providerTradeLabels,
   providerVerificationLabels,
   type providerTrades,
+  type ProviderVerificationStatus,
 } from "@/lib/validations/provider";
 import {
   projectStatusLabels,
@@ -21,6 +22,22 @@ export const metadata = {
   title: "Contractor portal",
   description: "Your Ngaris Construction contractor dashboard.",
 };
+
+function statusBadgeClass(status: ProviderVerificationStatus) {
+  switch (status) {
+    case "verified":
+      return "bg-emerald-100 text-emerald-800";
+    case "needs_info":
+      return "bg-amber-100 text-amber-900";
+    case "rejected":
+    case "suspended":
+      return "bg-red-100 text-red-800";
+    case "in_review":
+      return "bg-sky-100 text-sky-900";
+    default:
+      return "bg-[#032842]/6 text-[#032842]";
+  }
+}
 
 async function PortalContent() {
   const session = await getSessionContext();
@@ -48,9 +65,8 @@ async function PortalContent() {
   const needsInfo = provider.verificationStatus === "needs_info";
 
   const tradeLabel =
-    providerTradeLabels[
-      provider.trade as (typeof providerTrades)[number]
-    ] ?? provider.trade;
+    providerTradeLabels[provider.trade as (typeof providerTrades)[number]] ??
+    provider.trade;
 
   const statusLabel =
     providerVerificationLabels[provider.verificationStatus] ??
@@ -61,105 +77,115 @@ async function PortalContent() {
     : [];
 
   const activeCount = projects.filter((p) => p.status === "active").length;
+  const onHoldCount = projects.filter((p) => p.status === "on_hold").length;
+  const openActions = needsInfo ? 1 : 0;
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             {provider.companyName}
           </h1>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
+          <div className="mt-2 flex flex-wrap items-center gap-2.5">
             <span
-              className={
-                verified
-                  ? "rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-semibold tracking-wide text-emerald-800 uppercase"
-                  : "rounded-md bg-[#032842]/6 px-2.5 py-1 text-xs font-semibold tracking-wide text-[#032842] uppercase"
-              }
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold tracking-wide uppercase ${statusBadgeClass(provider.verificationStatus)}`}
             >
               {statusLabel}
             </span>
-            <span className="text-sm text-[#032842]/50">{tradeLabel}</span>
-            <span className="text-sm text-[#032842]/40">· {provider.city}</span>
+            <span className="text-sm text-[#032842]/50">
+              {tradeLabel} · {provider.city}
+            </span>
           </div>
         </div>
         <Link
           href="/contractor/profile"
-          className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg border border-[#032842]/12 bg-white px-4 text-sm font-medium text-[#032842] transition-colors hover:bg-[#032842]/4"
+          className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg border border-[#032842]/12 bg-white px-3.5 text-sm font-medium text-[#032842] transition-colors hover:bg-[#032842]/4"
         >
-          Edit profile
+          Profile
         </Link>
       </div>
 
       {needsInfo ? (
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-50 px-5 py-4">
-          <p className="text-sm font-semibold text-amber-900">Action needed</p>
-          {provider.reviewNote ? (
-            <p className="mt-1 text-sm text-amber-900/80">{provider.reviewNote}</p>
-          ) : null}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-50 px-4 py-3">
+          <p className="text-sm text-amber-900">
+            {provider.reviewNote || "Profile update required"}
+          </p>
           <Link
             href="/contractor/profile"
-            className="mt-3 inline-flex h-9 items-center rounded-lg bg-[#032842] px-3.5 text-sm font-semibold text-white"
+            className="inline-flex h-8 items-center rounded-lg bg-[#032842] px-3 text-xs font-semibold text-white"
           >
-            Update profile
+            Update
           </Link>
         </div>
       ) : null}
 
       {provider.reviewNote && !needsInfo ? (
-        <div className="rounded-2xl border border-[#032842]/8 bg-white px-5 py-4">
-          <p className="text-[11px] font-semibold tracking-wide text-[#032842]/45 uppercase">
-            Reviewer note
-          </p>
-          <p className="mt-1 text-sm text-[#032842]/75">{provider.reviewNote}</p>
+        <div className="rounded-xl border border-[#032842]/8 bg-white px-4 py-3">
+          <p className="text-sm text-[#032842]/75">{provider.reviewNote}</p>
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <InfoCard label="Contact" value={provider.contactName} />
-        <InfoCard label="Phone" value={provider.phone} />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Active" value={String(activeCount)} />
+        <StatCard label="On hold" value={String(onHoldCount)} />
+        <StatCard label="Assigned" value={String(projects.length)} />
+        <StatCard
+          label="Actions"
+          value={String(openActions)}
+          accent={openActions > 0}
+        />
       </div>
 
       {verified ? (
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold">Projects</h2>
-            <span className="rounded-md bg-[#032842]/5 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#032842]/45 uppercase">
-              {activeCount} active
-            </span>
+            <h2 className="text-base font-semibold">Projects</h2>
+            <Link
+              href="/contractor/projects"
+              className="text-sm font-medium text-[#032842]/50 transition-colors hover:text-[#032842]"
+            >
+              View all
+            </Link>
           </div>
 
           {projects.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#032842]/15 bg-white p-6">
-              <p className="text-sm text-[#032842]/55">No assigned projects yet</p>
+            <div className="rounded-xl border border-dashed border-[#032842]/15 bg-white px-4 py-8 text-center text-sm text-[#032842]/45">
+              No projects
             </div>
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-[#032842]/8 bg-white">
+            <div className="overflow-hidden rounded-xl border border-[#032842]/8 bg-white">
               <ul className="divide-y divide-[#032842]/6">
-                {projects.map((project) => (
-                  <li
-                    key={project.id}
-                    className="flex items-center justify-between gap-4 px-4 py-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-[#032842]">
-                        {project.title}
-                      </p>
-                      <p className="truncate text-xs text-[#032842]/45">
-                        {project.clientName} · {project.location}
-                      </p>
-                    </div>
-                    <span className="shrink-0 rounded-md bg-[#032842]/6 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#032842] uppercase">
-                      {projectStatusLabels[project.status as ProjectStatus] ??
-                        project.status}
-                    </span>
+                {projects.slice(0, 5).map((project) => (
+                  <li key={project.id}>
+                    <Link
+                      href={`/contractor/projects?id=${encodeURIComponent(project.id)}`}
+                      className="flex items-center justify-between gap-4 px-4 py-2.5 transition-colors hover:bg-[#F3F6F9]"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-[#032842]">
+                          {project.title}
+                        </p>
+                        <p className="truncate text-xs text-[#032842]/45">
+                          {project.clientName} · {project.location}
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-md bg-[#032842]/6 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#032842] uppercase">
+                        {projectStatusLabels[project.status as ProjectStatus] ??
+                          project.status}
+                      </span>
+                    </Link>
                   </li>
                 ))}
               </ul>
             </div>
           )}
         </section>
-      ) : null}
+      ) : (
+        <div className="rounded-xl border border-dashed border-[#032842]/15 bg-white px-4 py-8 text-center text-sm text-[#032842]/45">
+          Projects available after verification
+        </div>
+      )}
     </div>
   );
 }
@@ -178,13 +204,28 @@ export default function ContractorPortalPage() {
   );
 }
 
-function InfoCard({ label, value }: { label: string; value: string }) {
+function StatCard({
+  label,
+  value,
+  accent,
+}: {
+  label: string;
+  value: string;
+  accent?: boolean;
+}) {
   return (
-    <div className="rounded-2xl border border-[#032842]/8 bg-white p-4">
+    <div className="rounded-xl border border-[#032842]/8 bg-white p-3.5">
       <p className="text-[11px] font-semibold tracking-wide text-[#032842]/40 uppercase">
         {label}
       </p>
-      <p className="mt-1 text-sm font-medium text-[#032842]">{value}</p>
+      <p
+        className={`mt-0.5 text-xl font-bold tracking-tight ${
+          accent ? "text-amber-700" : "text-[#032842]"
+        }`}
+      >
+        {value}
+      </p>
     </div>
   );
 }
+

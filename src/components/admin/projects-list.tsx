@@ -14,17 +14,14 @@ import type { ContractorOption } from "@/components/admin/project-create-form";
 import { ProjectInviteClient } from "@/components/admin/project-invite-client";
 import { ProjectStatusActions } from "@/components/admin/project-status-actions";
 import {
+  SortableTh,
+  toggleSort,
+  type SortDirection,
+} from "@/components/admin/sortable-th";
+import {
   projectStatusLabels,
   type ProjectStatus,
 } from "@/lib/validations/project";
-
-const sortOptions = [
-  { value: "newest", label: "Newest" },
-  { value: "oldest", label: "Oldest" },
-  { value: "title-asc", label: "Name A–Z" },
-  { value: "title-desc", label: "Name Z–A" },
-  { value: "status", label: "Status" },
-];
 
 export type ProjectListItem = {
   id: string;
@@ -54,12 +51,13 @@ export function ProjectsList({
   const selectedId = searchParams.get("id");
   const [localId, setLocalId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState("newest");
+  const [sortColumn, setSortColumn] = useState("project");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [page, setPage] = useState(1);
 
   useEffect(() => {
     setPage(1);
-  }, [query, sort]);
+  }, [query, sortColumn, sortDirection]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -79,23 +77,29 @@ export function ProjectsList({
       );
     }
     const sorted = [...next];
+    const dir = sortDirection === "asc" ? 1 : -1;
     sorted.sort((a, b) => {
-      switch (sort) {
-        case "oldest":
-          return a.createdLabel.localeCompare(b.createdLabel);
-        case "title-asc":
-          return a.title.localeCompare(b.title);
-        case "title-desc":
-          return b.title.localeCompare(a.title);
+      let cmp = 0;
+      switch (sortColumn) {
+        case "client":
+          cmp = a.clientName.localeCompare(b.clientName);
+          break;
+        case "contractor":
+          cmp = (a.contractorName ?? "").localeCompare(b.contractorName ?? "");
+          break;
         case "status":
-          return a.status.localeCompare(b.status) || a.title.localeCompare(b.title);
-        case "newest":
+          cmp = a.status.localeCompare(b.status);
+          break;
+        case "project":
         default:
-          return b.createdLabel.localeCompare(a.createdLabel);
+          cmp = a.title.localeCompare(b.title);
+          break;
       }
+      if (cmp !== 0) return cmp * dir;
+      return a.title.localeCompare(b.title) * dir;
     });
     return sorted;
-  }, [items, query, sort]);
+  }, [items, query, sortColumn, sortDirection]);
 
   const { pageItems, currentPage, totalPages, total, start, end } =
     paginateItems(filtered, page);
@@ -127,14 +131,17 @@ export function ProjectsList({
     });
   }
 
+  function onSort(column: string) {
+    const next = toggleSort(sortColumn, sortDirection, column);
+    setSortColumn(next.column);
+    setSortDirection(next.direction);
+  }
+
   return (
     <div className="space-y-4">
       <ListToolbar
         query={query}
         onQueryChange={setQuery}
-        sort={sort}
-        onSortChange={setSort}
-        sortOptions={sortOptions}
         placeholder="Search projects…"
         resultCount={filtered.length}
       />
@@ -147,21 +154,43 @@ export function ProjectsList({
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[#032842]/8 bg-[#F4F7FA] text-[11px] tracking-wide text-[#032842]/45 uppercase">
               <tr>
-                <th className="px-4 py-3 font-semibold">Project</th>
-                <th className="hidden px-4 py-3 font-semibold sm:table-cell">
-                  Client
-                </th>
-                <th className="hidden px-4 py-3 font-semibold md:table-cell">
-                  Contractor
-                </th>
-                <th className="px-4 py-3 font-semibold">Status</th>
+                <SortableTh
+                  label="Project"
+                  column="project"
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  onSort={onSort}
+                />
+                <SortableTh
+                  label="Client"
+                  column="client"
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  onSort={onSort}
+                  className="hidden sm:table-cell"
+                />
+                <SortableTh
+                  label="Contractor"
+                  column="contractor"
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  onSort={onSort}
+                  className="hidden md:table-cell"
+                />
+                <SortableTh
+                  label="Status"
+                  column="status"
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  onSort={onSort}
+                />
               </tr>
             </thead>
             <tbody>
               {pageItems.map((item) => (
                 <tr
                   key={item.id}
-                  className="cursor-pointer border-b border-[#032842]/6 last:border-0 hover:bg-[#032842]/[0.03]"
+                  className="cursor-pointer border-b border-[#032842]/6 last:border-0 hover:bg-[#F3F6F9]"
                   onClick={() => openItem(item.id)}
                 >
                   <td className="px-4 py-3">

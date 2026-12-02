@@ -18,12 +18,18 @@ export function ListToolbar({
 }: {
   query: string;
   onQueryChange: (value: string) => void;
-  sort: string;
-  onSortChange: (value: string) => void;
-  sortOptions: SortOption[];
+  sort?: string;
+  onSortChange?: (value: string) => void;
+  sortOptions?: SortOption[];
   placeholder?: string;
   resultCount?: number;
 }) {
+  const showSort =
+    typeof sort === "string" &&
+    onSortChange &&
+    sortOptions &&
+    sortOptions.length > 0;
+
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <label className="relative min-w-0 flex-1">
@@ -38,21 +44,25 @@ export function ListToolbar({
         />
       </label>
       <div className="flex items-center gap-2">
-        <label className="sr-only" htmlFor="list-sort">
-          Sort
-        </label>
-        <select
-          id="list-sort"
-          value={sort}
-          onChange={(event) => onSortChange(event.target.value)}
-          className="h-10 rounded-xl border border-[#032842]/12 bg-white px-3 text-sm text-[#032842] outline-none focus:border-[#EDB254] focus:ring-2 focus:ring-[#EDB254]/25"
-        >
-          {sortOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        {showSort ? (
+          <>
+            <label className="sr-only" htmlFor="list-sort">
+              Sort
+            </label>
+            <select
+              id="list-sort"
+              value={sort}
+              onChange={(event) => onSortChange(event.target.value)}
+              className="h-10 rounded-xl border border-[#032842]/12 bg-white px-3 text-sm text-[#032842] outline-none focus:border-[#EDB254] focus:ring-2 focus:ring-[#EDB254]/25"
+            >
+              {sortOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </>
+        ) : null}
         {typeof resultCount === "number" ? (
           <span className="shrink-0 text-xs text-[#032842]/40">
             {resultCount}

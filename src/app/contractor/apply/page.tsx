@@ -1,13 +1,29 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { AdminAuthShell } from "@/components/admin/auth-shell";
 import { ContractorApplyForm } from "@/components/contractor/apply-form";
+import { siteConfig } from "@/lib/seo";
 
-export const metadata = {
+const applyDescription =
+  "Apply to join the Ngaris Construction verified contractor network in Zimbabwe.";
+
+export const metadata: Metadata = {
   title: "Apply as a contractor",
-  description:
-    "Apply to join the Ngaris Construction verified contractor network in Zimbabwe.",
+  description: applyDescription,
+  alternates: {
+    canonical: "/contractor/apply",
+  },
+  openGraph: {
+    title: `Apply as a contractor · ${siteConfig.name}`,
+    description: applyDescription,
+    url: "/contractor/apply",
+  },
+  twitter: {
+    title: `Apply as a contractor · ${siteConfig.name}`,
+    description: applyDescription,
+  },
 };
 
 export default function ContractorApplyPage() {

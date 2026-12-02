@@ -12,19 +12,16 @@ import {
 } from "@/components/admin/list-pagination";
 import { ListToolbar } from "@/components/admin/list-toolbar";
 import {
+  SortableTh,
+  toggleSort,
+  type SortDirection,
+} from "@/components/admin/sortable-th";
+import {
   leadBudgetRanges,
   leadProjectTypes,
   leadStatusLabels,
   type LeadStatus,
 } from "@/lib/validations/lead";
-
-const sortOptions = [
-  { value: "newest", label: "Newest" },
-  { value: "oldest", label: "Oldest" },
-  { value: "name-asc", label: "Name A–Z" },
-  { value: "name-desc", label: "Name Z–A" },
-  { value: "status", label: "Status" },
-];
 
 const projectTypeLabels: Record<(typeof leadProjectTypes)[number], string> = {
   residential_build: "Residential build",
@@ -86,12 +83,13 @@ export function LeadsList({ items }: { items: LeadListItem[] }) {
   const selectedId = searchParams.get("id");
   const [localId, setLocalId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState("newest");
+  const [sortColumn, setSortColumn] = useState("date");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const [page, setPage] = useState(1);
 
   useEffect(() => {
     setPage(1);
-  }, [query, sort]);
+  }, [query, sortColumn, sortDirection]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -111,26 +109,31 @@ export function LeadsList({ items }: { items: LeadListItem[] }) {
       );
     }
     const sorted = [...next];
+    const dir = sortDirection === "asc" ? 1 : -1;
     sorted.sort((a, b) => {
-      switch (sort) {
-        case "oldest":
-          return a.createdLabel.localeCompare(b.createdLabel);
-        case "name-asc":
-          return a.fullName.localeCompare(b.fullName);
-        case "name-desc":
-          return b.fullName.localeCompare(a.fullName);
-        case "status":
-          return (
-            a.status.localeCompare(b.status) ||
-            a.fullName.localeCompare(b.fullName)
+      let cmp = 0;
+      switch (sortColumn) {
+        case "project":
+          cmp = labelProject(a.projectType).localeCompare(
+            labelProject(b.projectType),
           );
-        case "newest":
+          break;
+        case "date":
+          cmp = a.createdLabel.localeCompare(b.createdLabel);
+          break;
+        case "status":
+          cmp = a.status.localeCompare(b.status);
+          break;
+        case "name":
         default:
-          return b.createdLabel.localeCompare(a.createdLabel);
+          cmp = a.fullName.localeCompare(b.fullName);
+          break;
       }
+      if (cmp !== 0) return cmp * dir;
+      return a.fullName.localeCompare(b.fullName) * dir;
     });
     return sorted;
-  }, [items, query, sort]);
+  }, [items, query, sortColumn, sortDirection]);
 
   const { pageItems, currentPage, totalPages, total, start, end } =
     paginateItems(filtered, page);
@@ -162,14 +165,17 @@ export function LeadsList({ items }: { items: LeadListItem[] }) {
     });
   }
 
+  function onSort(column: string) {
+    const next = toggleSort(sortColumn, sortDirection, column);
+    setSortColumn(next.column);
+    setSortDirection(next.direction);
+  }
+
   return (
     <div className="space-y-4">
       <ListToolbar
         query={query}
         onQueryChange={setQuery}
-        sort={sort}
-        onSortChange={setSort}
-        sortOptions={sortOptions}
         placeholder="Search leads…"
         resultCount={filtered.length}
       />
@@ -182,14 +188,36 @@ export function LeadsList({ items }: { items: LeadListItem[] }) {
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[#032842]/8 bg-[#F4F7FA] text-[11px] tracking-wide text-[#032842]/45 uppercase">
               <tr>
-                <th className="px-4 py-3 font-semibold">Name</th>
-                <th className="hidden px-4 py-3 font-semibold sm:table-cell">
-                  Project
-                </th>
-                <th className="hidden px-4 py-3 font-semibold md:table-cell">
-                  Date
-                </th>
-                <th className="px-4 py-3 font-semibold">Status</th>
+                <SortableTh
+                  label="Name"
+                  column="name"
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  onSort={onSort}
+                />
+                <SortableTh
+                  label="Project"
+                  column="project"
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  onSort={onSort}
+                  className="hidden sm:table-cell"
+                />
+                <SortableTh
+                  label="Date"
+                  column="date"
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  onSort={onSort}
+                  className="hidden md:table-cell"
+                />
+                <SortableTh
+                  label="Status"
+                  column="status"
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  onSort={onSort}
+                />
               </tr>
             </thead>
             <tbody>

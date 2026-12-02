@@ -113,9 +113,9 @@ async function DashboardStats() {
   }));
 
   return (
-    <>
-      <h1 className="text-3xl font-bold tracking-tight">
-        Welcome{session?.email ? `, ${session.email.split("@")[0]}` : ""}
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        {session?.email ? session.email.split("@")[0] : "Admin"}
       </h1>
 
       <SpeedometerGauges metrics={metrics} />
@@ -134,13 +134,13 @@ async function DashboardStats() {
           ) : null}
         </div>
       ) : null}
-    </>
+    </div>
   );
 }
 
 export default function AdminDashboardPage() {
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <Suspense fallback={<StatsFallback />}>
         <DashboardStats />
       </Suspense>

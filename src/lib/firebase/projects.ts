@@ -35,6 +35,18 @@ export type ClientProjectSummary = {
   createdAt: Timestamp | null;
 };
 
+/** Fields for the contractor portal — includes Ngaris notes for the job. */
+export type ContractorProjectSummary = {
+  id: string;
+  title: string;
+  location: string;
+  clientName: string;
+  status: ProjectStatus;
+  notes: string | null;
+  updatedAt: Timestamp | null;
+  createdAt: Timestamp | null;
+};
+
 function mapProject(
   id: string,
   data: FirebaseFirestore.DocumentData,
@@ -70,6 +82,19 @@ function toClientSummary(project: ProjectRecord): ClientProjectSummary {
     location: project.location,
     contractorName: project.contractorName,
     status: project.status,
+    updatedAt: project.updatedAt,
+    createdAt: project.createdAt,
+  };
+}
+
+function toContractorSummary(project: ProjectRecord): ContractorProjectSummary {
+  return {
+    id: project.id,
+    title: project.title,
+    location: project.location,
+    clientName: project.clientName,
+    status: project.status,
+    notes: project.notes,
     updatedAt: project.updatedAt,
     createdAt: project.createdAt,
   };
@@ -133,7 +158,7 @@ export async function listProjects(options?: { limit?: number }) {
 export async function listProjectsByContractorOwnerUid(
   ownerUid: string,
   options?: { limit?: number },
-) {
+): Promise<ContractorProjectSummary[]> {
   await awaitRequestIo();
   const db = getAdminFirestore();
   const limit = options?.limit ?? 50;
@@ -146,10 +171,20 @@ export async function listProjectsByContractorOwnerUid(
   return snap.docs
     .map((doc) => mapProject(doc.id, doc.data()))
     .sort((a, b) => {
-      const aMs = a.createdAt?.toMillis?.() ?? 0;
-      const bMs = b.createdAt?.toMillis?.() ?? 0;
+      const aMs = a.updatedAt?.toMillis?.() ?? a.createdAt?.toMillis?.() ?? 0;
+      const bMs = b.updatedAt?.toMillis?.() ?? b.createdAt?.toMillis?.() ?? 0;
       return bMs - aMs;
-    });
+    })
+    .map(toContractorSummary);
+}
+
+export async function getContractorProject(
+  projectId: string,
+  ownerUid: string,
+): Promise<ContractorProjectSummary | null> {
+  const project = await getProjectById(projectId);
+  if (!project || project.contractorOwnerUid !== ownerUid) return null;
+  return toContractorSummary(project);
 }
 
 export async function listProjectsByClientUid(

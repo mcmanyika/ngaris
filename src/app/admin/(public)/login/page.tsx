@@ -1,14 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { AdminAuthShell } from "@/components/admin/auth-shell";
 import { AdminLoginForm } from "@/components/admin/login-form";
+import { noIndexRobots } from "@/lib/seo";
 
 export const instant = false;
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Admin login",
   description: "Sign in to the Ngaris Construction admin console.",
+  robots: noIndexRobots,
 };
 
 export default function AdminLoginPage() {

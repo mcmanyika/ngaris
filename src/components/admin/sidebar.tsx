@@ -5,7 +5,7 @@ import {
   FolderKanban,
   Home,
   Inbox,
-  ShieldCheck,
+  Users,
 } from "lucide-react";
 
 import {
@@ -13,21 +13,16 @@ import {
   type DashboardNavItem,
 } from "@/components/dashboard/sidebar";
 
-const baseItems: DashboardNavItem[] = [
+const items: DashboardNavItem[] = [
   { href: "/admin", label: "Home", icon: Home, exact: true },
   { href: "/admin/leads", label: "Leads", icon: Inbox },
   { href: "/admin/providers", label: "Contractors", icon: Building2 },
   { href: "/admin/projects", label: "Projects", icon: FolderKanban },
-];
-
-const adminItems: DashboardNavItem[] = [
-  ...baseItems,
-  { href: "/admin/users", label: "Users", icon: ShieldCheck },
+  { href: "/admin/users", label: "Users", icon: Users },
 ];
 
 export function AdminShell({
   email,
-  isAdmin = false,
   children,
 }: {
   email: string | null;
@@ -39,7 +34,7 @@ export function AdminShell({
       email={email}
       homeHref="/admin"
       logoutRedirect="/admin/login"
-      items={isAdmin ? adminItems : baseItems}
+      items={items}
     >
       {children}
     </DashboardShell>

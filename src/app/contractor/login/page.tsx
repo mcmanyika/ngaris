@@ -1,12 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { AdminAuthShell } from "@/components/admin/auth-shell";
 import { ContractorLoginForm } from "@/components/contractor/login-form";
+import { noIndexRobots } from "@/lib/seo";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Contractor sign in",
   description: "Sign in to your Ngaris Construction contractor portal.",
+  robots: noIndexRobots,
 };
 
 export default function ContractorLoginPage() {

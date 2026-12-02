@@ -1,11 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { AdminAuthShell } from "@/components/admin/auth-shell";
 import { ClientLoginForm } from "@/components/client/login-form";
+import { noIndexRobots } from "@/lib/seo";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Client sign in",
   description: "Sign in to your Ngaris Construction client portal.",
+  robots: noIndexRobots,
 };
 
 export default function ClientLoginPage() {

@@ -219,15 +219,15 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-dvh bg-[#F4F7FA] text-[#032842]">
+    <div className="h-dvh overflow-hidden bg-[#F4F7FA] text-[#032842]">
       <DashboardSidebar
         email={email}
         homeHref={homeHref}
         logoutRedirect={logoutRedirect}
         items={items}
       />
-      <div className="min-h-dvh lg:pl-[4.5rem]">
-        <main className="min-h-dvh px-4 pt-16 pb-10 sm:px-6 lg:px-8 lg:pt-8">
+      <div className="flex h-dvh flex-col lg:pl-[4.5rem]">
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-16 pb-10 sm:px-6 lg:px-8 lg:pt-8">
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>

@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { ClientShell } from "@/components/client/sidebar";
 import { getSessionContext } from "@/lib/firebase/session-context";
+import { noIndexRobots } from "@/lib/seo";
 
 export const instant = false;
+
+export const metadata: Metadata = {
+  robots: noIndexRobots,
+};
 
 export default async function ClientProtectedLayout({
   children,

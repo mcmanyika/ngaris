@@ -5,6 +5,11 @@ import { useMemo, useState } from "react";
 import { DetailField } from "@/components/admin/detail-field";
 import { FullscreenDetailDialog } from "@/components/admin/fullscreen-detail-dialog";
 import { ListToolbar } from "@/components/admin/list-toolbar";
+import {
+  SortableTh,
+  toggleSort,
+  type SortDirection,
+} from "@/components/admin/sortable-th";
 import { UserAccessActions } from "@/components/admin/user-access-actions";
 import {
   profileRoleLabels,
@@ -22,16 +27,17 @@ export type UserListItem = {
   createdLabel: string;
 };
 
-const sortOptions = [
-  { value: "newest", label: "Newest" },
-  { value: "name-asc", label: "Name A–Z" },
-  { value: "status", label: "Status" },
-];
-
-export function UsersList({ items }: { items: UserListItem[] }) {
+export function UsersList({
+  items,
+  canManageAccess = false,
+}: {
+  items: UserListItem[];
+  canManageAccess?: boolean;
+}) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState("newest");
+  const [sortColumn, setSortColumn] = useState("user");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -45,36 +51,45 @@ export function UsersList({ items }: { items: UserListItem[] }) {
       );
     }
     const sorted = [...next];
+    const dir = sortDirection === "asc" ? 1 : -1;
     sorted.sort((a, b) => {
-      switch (sort) {
-        case "name-asc":
-          return a.fullName.localeCompare(b.fullName);
+      let cmp = 0;
+      switch (sortColumn) {
+        case "roles":
+          cmp = (a.roles[0] ?? "").localeCompare(b.roles[0] ?? "");
+          break;
         case "status":
-          return (
-            a.status.localeCompare(b.status) ||
-            a.fullName.localeCompare(b.fullName)
-          );
-        case "newest":
+          cmp = a.status.localeCompare(b.status);
+          break;
+        case "user":
         default:
-          return b.createdLabel.localeCompare(a.createdLabel);
+          cmp = (a.fullName || a.email || "").localeCompare(
+            b.fullName || b.email || "",
+          );
+          break;
       }
+      if (cmp !== 0) return cmp * dir;
+      return a.fullName.localeCompare(b.fullName) * dir;
     });
     return sorted;
-  }, [items, query, sort]);
+  }, [items, query, sortColumn, sortDirection]);
 
   const selected = useMemo(
     () => items.find((item) => item.id === selectedId) ?? null,
     [items, selectedId],
   );
 
+  function onSort(column: string) {
+    const next = toggleSort(sortColumn, sortDirection, column);
+    setSortColumn(next.column);
+    setSortDirection(next.direction);
+  }
+
   return (
     <div className="space-y-4">
       <ListToolbar
         query={query}
         onQueryChange={setQuery}
-        sort={sort}
-        onSortChange={setSort}
-        sortOptions={sortOptions}
         placeholder="Search users…"
         resultCount={filtered.length}
       />
@@ -88,18 +103,35 @@ export function UsersList({ items }: { items: UserListItem[] }) {
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[#032842]/8 bg-[#F4F7FA] text-[11px] tracking-wide text-[#032842]/45 uppercase">
               <tr>
-                <th className="px-4 py-3 font-semibold">User</th>
-                <th className="hidden px-4 py-3 font-semibold sm:table-cell">
-                  Roles
-                </th>
-                <th className="px-4 py-3 font-semibold">Status</th>
+                <SortableTh
+                  label="User"
+                  column="user"
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  onSort={onSort}
+                />
+                <SortableTh
+                  label="Roles"
+                  column="roles"
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  onSort={onSort}
+                  className="hidden sm:table-cell"
+                />
+                <SortableTh
+                  label="Status"
+                  column="status"
+                  activeColumn={sortColumn}
+                  direction={sortDirection}
+                  onSort={onSort}
+                />
               </tr>
             </thead>
             <tbody>
               {filtered.map((item) => (
                 <tr
                   key={item.id}
-                  className="cursor-pointer border-b border-[#032842]/6 last:border-0 hover:bg-[#032842]/[0.03]"
+                  className="cursor-pointer border-b border-[#032842]/6 last:border-0 hover:bg-[#F3F6F9]"
                   onClick={() => setSelectedId(item.id)}
                 >
                   <td className="px-4 py-3">
@@ -112,7 +144,9 @@ export function UsersList({ items }: { items: UserListItem[] }) {
                   </td>
                   <td className="hidden px-4 py-3 text-[#032842]/65 sm:table-cell">
                     {item.roles.length
-                      ? item.roles.map((role) => profileRoleLabels[role]).join(", ")
+                      ? item.roles
+                          .map((role) => profileRoleLabels[role])
+                          .join(", ")
                       : "—"}
                   </td>
                   <td className="px-4 py-3">
@@ -158,11 +192,13 @@ export function UsersList({ items }: { items: UserListItem[] }) {
               />
               <DetailField label="Created" value={selected.createdLabel} />
             </div>
-            <UserAccessActions
-              userId={selected.id}
-              currentStatus={selected.status}
-              currentRoles={selected.roles}
-            />
+            {canManageAccess ? (
+              <UserAccessActions
+                userId={selected.id}
+                currentStatus={selected.status}
+                currentRoles={selected.roles}
+              />
+            ) : null}
           </div>
         ) : null}
       </FullscreenDetailDialog>
