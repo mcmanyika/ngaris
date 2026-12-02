@@ -10,24 +10,28 @@ const management = [
     name: "Jacob Ngarivhume",
     role: "Chairperson",
     initials: "JN",
+    twitter: "jngarivhume",
   },
   {
     icon: Handshake,
     name: "Amon Chengedzeni",
     role: "Negotiator",
     initials: "AC",
+    twitter: null,
   },
   {
     icon: Landmark,
     name: "Peter Chengedzeni",
     role: "Accountant and Minute Secretary",
     initials: "PC",
+    twitter: null,
   },
   {
     icon: Cpu,
     name: "Partson Manyika",
     role: "IT Specialist",
     initials: "PM",
+    twitter: "manyikapartson",
   },
 ];
 
@@ -62,6 +66,16 @@ export function ManagementCards() {
                 <p className="mt-1 text-[13px] leading-snug text-[#EDB254]">
                   {person.role}
                 </p>
+                {person.twitter ? (
+                  <a
+                    href={`https://x.com/${person.twitter}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 text-[13px] font-medium text-[#032842]/55 transition-colors hover:text-[#032842]"
+                  >
+                    @{person.twitter}
+                  </a>
+                ) : null}
               </article>
             </Reveal>
           ))}
