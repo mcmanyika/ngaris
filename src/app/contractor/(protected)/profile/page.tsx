@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { ContractorProfileForm } from "@/components/contractor/profile-form";
+import { ProviderDocumentsPanel } from "@/components/documents/provider-documents-panel";
 import { getProviderByOwnerUid } from "@/lib/firebase/providers";
 import { getSessionContext } from "@/lib/firebase/session-context";
 import {
@@ -58,6 +59,8 @@ export default async function ContractorProfilePage() {
           }}
         />
       </div>
+
+      <ProviderDocumentsPanel providerId={provider.id} readOnly={locked} />
     </div>
   );
 }

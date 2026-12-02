@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 
 import { DetailField } from "@/components/admin/detail-field";
 import { FullscreenDetailDialog } from "@/components/admin/fullscreen-detail-dialog";
+import { ProviderDocumentsPanel } from "@/components/documents/provider-documents-panel";
 import {
   ListPagination,
   paginateItems,
@@ -291,6 +292,8 @@ export function ContractorsList({ items }: { items: ContractorListItem[] }) {
                 </p>
               </div>
             ) : null}
+
+            <ProviderDocumentsPanel providerId={selected.id} />
 
             <ProviderReviewActions providerId={selected.id} />
           </div>
